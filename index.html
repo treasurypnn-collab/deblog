@@ -16,7 +16,6 @@
 
   <style>
     :root {
-      /* เปลี่ยนเฉพาะ --page-bg ตามสีพื้นหลังของเล่ม */
       --page-bg: #FAF9FB;
       --ink: #494653;
       --muted: #9c99a3;
@@ -84,7 +83,6 @@
     .btn:hover { filter: brightness(.94); }
     .btn.gray { background: #6b7280; }
     .btn.red { background: #d35e61; }
-    .btn:disabled { opacity: .5; cursor: not-allowed; }
 
     .panel {
       margin-bottom: 14px;
@@ -94,62 +92,74 @@
       box-shadow: 0 5px 24px #4946530a;
     }
 
-    .index-heading {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-
-    .index-heading h2,
-    .book-heading h2 {
-      margin: 0;
-      font-size: 22px;
-      font-weight: 400;
-    }
-
     .book-list {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-      gap: 10px;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 12px;
     }
 
     .book-card {
       display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: #fff;
+      cursor: pointer;
+      transition: transform .1s ease, box-shadow .1s ease;
+    }
+
+    .book-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px #49465310;
+    }
+
+    .book-card-header {
+      display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      min-height: 58px;
-      padding: 10px 12px;
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      background: #fff;
     }
 
     .book-open {
-      min-width: 0;
-      flex: 1;
-      padding: 0;
+      margin: 0;
       border: 0;
       color: var(--ink);
       background: transparent;
-      font-size: 18px;
+      font-size: 19px;
+      font-family: inherit;
       text-align: left;
-      cursor: pointer;
+      font-weight: bold;
       overflow-wrap: anywhere;
     }
 
-    .book-open:hover { color: var(--purple); }
-
     .book-color-dot {
-      width: 18px;
-      height: 18px;
-      flex: 0 0 18px;
+      width: 16px;
+      height: 16px;
+      flex: 0 0 16px;
       border: 1px solid #ddd;
       border-radius: 50%;
     }
+
+    .book-card-info {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 16px;
+      color: var(--muted);
+      border-top: 1px solid var(--line);
+      padding-top: 8px;
+    }
+
+    .book-card-info strong {
+      font-weight: 400;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .book-card-info strong.positive { color: var(--green); }
+    .book-card-info strong.negative { color: var(--orange); }
 
     .book-heading {
       display: flex;
@@ -257,8 +267,6 @@
 
     tbody tr { border-bottom: 1px solid var(--line); }
     tbody tr:last-child { border-bottom: 0; }
-
-    /* เส้นบางเมื่อเริ่มเดือนใหม่ */
     tbody tr.month-start td { border-top: 1px solid #c9c3d2; }
 
     .date-cell {
@@ -380,7 +388,6 @@
 
     .hidden { display: none !important; }
 
-    /* หน้าต่างเลือกคอลัมน์ก่อนพิมพ์ PDF */
     .modal-overlay {
       display: none;
       position: fixed;
@@ -429,7 +436,6 @@
       gap: 8px;
     }
 
-    /* แป้นตัวเลข */
     .custom-keypad {
       display: none;
       position: fixed;
@@ -511,17 +517,8 @@
 
       tbody tr { break-inside: avoid; }
     }
-
-    @media (max-width: 640px) {
-      body { padding: 15px 9px 210px; }
-      .book-controls, .book-heading { align-items: stretch; }
-      .color-select { width: 100%; max-width: none; }
-      .date-filter { width: 135px; }
-      .date-filters { width: 100%; }
-    }
   </style>
 </head>
-
 <body>
   <main class="app">
     <!-- สารบัญทุกเล่ม -->
@@ -603,7 +600,6 @@
     </section>
   </main>
 
-  <!-- หน้าต่างเลือกคอลัมน์ใน PDF -->
   <div id="pdfModal" class="modal-overlay no-print">
     <section class="modal-box" role="dialog" aria-modal="true" aria-labelledby="pdfModalTitle">
       <h2 id="pdfModalTitle">เลือกคอลัมน์ที่ต้องการซ่อน</h2>
@@ -662,11 +658,6 @@
   </template>
 
   <script>
-    /*
-      หากต้องการใช้ไอคอน Base64 ให้วางเฉพาะรหัส Base64 ฉบับเต็มระหว่างเครื่องหมายคำพูด
-      ตัวอย่าง: const APP_ICON_BASE64 = "รหัสBase64...";
-      ถ้าไม่มีไอคอน ให้ปล่อยเป็นข้อความว่างได้
-    */
     const APP_ICON_BASE64 = "";
 
     if (APP_ICON_BASE64.trim()) {
@@ -797,21 +788,49 @@
 
       books.forEach(book => {
         const theme = THEMES.find(item => item.id === book.theme) || THEMES[0];
+        
+        // คำนวณยอดสุทธิและหาวันที่ล่าสุดของเล่มนี้
+        let totalNet = 0;
+        let latestDate = "";
+        
+        if (Array.isArray(book.items)) {
+          book.items.forEach(item => {
+            totalNet += parseAmount(item.amount);
+            if (item.date && (!latestDate || item.date > latestDate)) {
+              latestDate = item.date;
+            }
+          });
+        }
+
         const card = document.createElement("div");
         card.className = "book-card";
+        card.addEventListener("click", () => openBook(book.id));
 
-        const openButton = document.createElement("button");
-        openButton.type = "button";
-        openButton.className = "book-open";
-        openButton.textContent = book.title || "สมุดไม่มีชื่อ";
-        openButton.addEventListener("click", () => openBook(book.id));
+        const headerDiv = document.createElement("div");
+        headerDiv.className = "book-card-header";
+
+        const titleHeading = document.createElement("h3");
+        titleHeading.className = "book-open";
+        titleHeading.textContent = book.title || "สมุดไม่มีชื่อ";
 
         const colorDot = document.createElement("span");
         colorDot.className = "book-color-dot";
         colorDot.title = "พื้นหลัง: " + theme.name;
         colorDot.style.backgroundColor = theme.color;
 
-        card.append(openButton, colorDot);
+        headerDiv.append(titleHeading, colorDot);
+
+        const infoDiv = document.createElement("div");
+        infoDiv.className = "book-card-info";
+
+        const netSpan = document.createElement("span");
+        netSpan.innerHTML = `ยอดสุทธิ: <strong class="${totalNet < 0 ? 'negative' : totalNet > 0 ? 'positive' : ''}">${formatAmount(totalNet)}</strong>`;
+
+        const dateSpan = document.createElement("span");
+        dateSpan.textContent = latestDate ? `ล่าสุด: ${formatDate(latestDate)}` : "ยังไม่มีรายการ";
+
+        infoDiv.append(netSpan, dateSpan);
+        card.append(headerDiv, infoDiv);
         bookList.appendChild(card);
       });
     }
@@ -1099,7 +1118,6 @@
           books = Array.isArray(data.books) ? data.books.map(normalizeBook) : [];
           currentBookId = data.currentBookId || null;
         } else {
-          /* ย้ายข้อมูลเดิมเข้ามาเป็นเล่มแรก */
           let legacyData = null;
           for (const key of LEGACY_KEYS) {
             const value = localStorage.getItem(key);
@@ -1166,7 +1184,6 @@
           if (Array.isArray(data.books)) {
             importedBooks = data.books;
           } else if (Array.isArray(data)) {
-            /* รองรับไฟล์สำรองเก่าที่มีรายการเป็น array */
             importedBooks = [{
               id: newId(),
               title: "สมุดที่นำเข้า",
@@ -1202,7 +1219,6 @@
     }
 
     document.getElementById("createBookBtn").addEventListener("click", createBook);
-
     document.getElementById("backToIndexBtn").addEventListener("click", showIndex);
 
     document.getElementById("bookTitle").addEventListener("input", () => {
@@ -1330,7 +1346,7 @@
     renderThemeOptions();
     loadData();
 
-    if (currentBookId) {
+    if (currentBookId && books.some(b => b.id === currentBookId)) {
       openBook(currentBookId);
     } else {
       applyTheme("lavender");
