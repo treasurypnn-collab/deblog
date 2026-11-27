@@ -1,0 +1,1340 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="สมุดรายรับรายจ่าย">
+  <title>สมุดรายรับรายจ่าย</title>
+
+  <link id="appleIcon" rel="apple-touch-icon" href="">
+  <link id="favicon" rel="icon" type="image/jpeg" href="">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Itim&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      /* เปลี่ยนเฉพาะ --page-bg ตามสีพื้นหลังของเล่ม */
+      --page-bg: #FAF9FB;
+      --ink: #494653;
+      --muted: #9c99a3;
+      --blue: #3986d8;
+      --red: #e26d70;
+      --green: #39a879;
+      --orange: #ee994e;
+      --pink-purple: #ad72ad;
+      --line: #f0eef2;
+      --soft: #faf9fb;
+      --purple: #8c80c9;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 22px 14px 180px;
+      color: var(--ink);
+      background: var(--page-bg);
+      font-family: "Itim", cursive;
+      font-size: 18px;
+      transition: background-color .2s ease;
+    }
+
+    button, input, select, textarea { font-family: inherit; }
+
+    .app {
+      width: min(1160px, 100%);
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(25px, 4vw, 36px);
+      font-weight: 400;
+    }
+
+    .button-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn {
+      padding: 9px 14px;
+      border: 0;
+      border-radius: 12px;
+      color: #fff;
+      background: var(--purple);
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .btn:hover { filter: brightness(.94); }
+    .btn.gray { background: #6b7280; }
+    .btn.red { background: #d35e61; }
+    .btn:disabled { opacity: .5; cursor: not-allowed; }
+
+    .panel {
+      margin-bottom: 14px;
+      padding: 14px;
+      border-radius: 16px;
+      background: #fff;
+      box-shadow: 0 5px 24px #4946530a;
+    }
+
+    .index-heading {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .index-heading h2,
+    .book-heading h2 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 400;
+    }
+
+    .book-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 10px;
+    }
+
+    .book-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 58px;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fff;
+    }
+
+    .book-open {
+      min-width: 0;
+      flex: 1;
+      padding: 0;
+      border: 0;
+      color: var(--ink);
+      background: transparent;
+      font-size: 18px;
+      text-align: left;
+      cursor: pointer;
+      overflow-wrap: anywhere;
+    }
+
+    .book-open:hover { color: var(--purple); }
+
+    .book-color-dot {
+      width: 18px;
+      height: 18px;
+      flex: 0 0 18px;
+      border: 1px solid #ddd;
+      border-radius: 50%;
+    }
+
+    .book-heading {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .book-title {
+      width: min(480px, 100%);
+      padding: 5px 8px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      outline: 0;
+      color: var(--ink);
+      background: transparent;
+      font-size: clamp(24px, 4vw, 34px);
+    }
+
+    .book-title:focus {
+      border-color: #ddd8e8;
+      background: #fff;
+    }
+
+    .book-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .color-select,
+    .search-input,
+    .date-filter {
+      min-height: 40px;
+      padding: 7px 10px;
+      border: 1px solid #e7e4ea;
+      border-radius: 9px;
+      color: var(--ink);
+      background: #fff;
+      font-size: 16px;
+    }
+
+    .color-select { max-width: 220px; }
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 12px 0;
+    }
+
+    .search-input {
+      min-width: 190px;
+      flex: 1 1 260px;
+    }
+
+    .date-filters {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .date-label { color: var(--muted); font-size: 16px; }
+
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 16px;
+      background: #fff;
+      box-shadow: 0 5px 24px #4946530a;
+    }
+
+    table {
+      width: 100%;
+      min-width: 850px;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    col.date-col { width: 135px; }
+    col.item-col { width: 24%; }
+    col.amount-col { width: 140px; }
+    col.type-col { width: 145px; }
+    col.net-col { width: 130px; }
+    col.note-col { width: 20%; }
+    col.action-col { width: 34px; }
+
+    thead th {
+      padding: 13px 10px;
+      color: var(--muted);
+      background: var(--soft);
+      font-weight: 400;
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    tbody td {
+      padding: 9px 10px;
+      vertical-align: top;
+    }
+
+    tbody tr { border-bottom: 1px solid var(--line); }
+    tbody tr:last-child { border-bottom: 0; }
+
+    /* เส้นบางเมื่อเริ่มเดือนใหม่ */
+    tbody tr.month-start td { border-top: 1px solid #c9c3d2; }
+
+    .date-cell {
+      position: relative;
+      min-height: 32px;
+    }
+
+    .date-display {
+      display: block;
+      padding: 2px 18px 2px 0;
+      color: var(--ink);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .date-display.empty { color: #c3c0c9; }
+
+    .date-cell::after {
+      position: absolute;
+      top: 2px;
+      right: 1px;
+      color: #aaa5b2;
+      content: "▣";
+      font-size: 13px;
+      pointer-events: none;
+    }
+
+    .date-picker {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    textarea,
+    .amount-input,
+    .type-select,
+    .custom-type {
+      width: 100%;
+      border: 0;
+      outline: 0;
+      color: var(--ink);
+      background: transparent;
+      font-size: 17px;
+    }
+
+    textarea {
+      display: block;
+      min-height: 30px;
+      resize: none;
+      overflow: hidden;
+      line-height: 1.4;
+    }
+
+    textarea::placeholder,
+    input::placeholder { color: #c3c0c9; }
+
+    .amount-input {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+    }
+
+    .amount-input.positive { color: var(--blue); }
+    .amount-input.negative { color: var(--red); }
+
+    .type-select { cursor: pointer; }
+    .custom-type { display: none; margin-top: 3px; font-size: 15px; }
+    .custom-type.show { display: block; }
+    .note-input { color: var(--pink-purple); }
+    .note-input::placeholder { color: #c5a8c5; }
+
+    .net-value {
+      display: block;
+      text-align: right;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .net-value.positive { color: var(--green); }
+    .net-value.negative { color: var(--orange); }
+    .net-value.neutral { color: var(--muted); }
+
+    .delete-button {
+      padding: 0;
+      border: 0;
+      color: #c5bdca;
+      background: transparent;
+      font-size: 22px;
+      cursor: pointer;
+    }
+
+    .delete-button:hover { color: var(--red); }
+
+    .summary {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 8px 0;
+      color: var(--muted);
+    }
+
+    .summary strong {
+      color: var(--green);
+      font-size: 24px;
+      font-weight: 400;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .empty-message {
+      display: none;
+      padding: 18px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .hidden { display: none !important; }
+
+    /* หน้าต่างเลือกคอลัมน์ก่อนพิมพ์ PDF */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      z-index: 2000;
+      inset: 0;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: #0006;
+    }
+
+    .modal-overlay.show { display: flex; }
+
+    .modal-box {
+      width: min(350px, 100%);
+      padding: 22px;
+      border-radius: 16px;
+      background: #fff;
+      box-shadow: 0 10px 30px #0003;
+    }
+
+    .modal-box h2 {
+      margin: 0 0 16px;
+      font-size: 21px;
+      font-weight: 400;
+    }
+
+    .modal-options {
+      display: grid;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .modal-options label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+
+    .modal-options input { width: auto; }
+
+    .modal-buttons {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    /* แป้นตัวเลข */
+    .custom-keypad {
+      display: none;
+      position: fixed;
+      z-index: 1000;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      padding: 10px 10px max(10px, env(safe-area-inset-bottom));
+      border-radius: 20px 20px 0 0;
+      background: #d1d3d9;
+      box-shadow: 0 -4px 20px #0002;
+    }
+
+    .custom-keypad.show { display: grid; }
+
+    .custom-keypad button {
+      min-height: 48px;
+      border: 0;
+      border-radius: 9px;
+      color: #222;
+      background: #fff;
+      font-size: 23px;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .custom-keypad .keypad-done {
+      grid-column: 1 / -1;
+      min-height: 40px;
+      color: #fff;
+      background: var(--purple);
+      font-size: 18px;
+    }
+
+    @media print {
+      @page { size: landscape; margin: 10mm; }
+
+      body {
+        padding: 0;
+        background: #fff !important;
+        font-size: 12pt;
+      }
+
+      .no-print,
+      .custom-keypad,
+      .delete-button,
+      .date-cell::after,
+      .modal-overlay,
+      .empty-message {
+        display: none !important;
+      }
+
+      .app { width: 100%; }
+      .panel, .table-wrap { box-shadow: none; }
+      .book-title {
+        width: 100%;
+        padding: 0;
+        border: 0;
+      }
+
+      table {
+        width: 100%;
+        min-width: 0;
+        table-layout: auto;
+      }
+
+      th, tbody td {
+        padding: 6px;
+        overflow-wrap: anywhere;
+      }
+
+      body.hide-type .type-col,
+      body.hide-net .net-col,
+      body.hide-note .note-col {
+        display: none !important;
+      }
+
+      tbody tr { break-inside: avoid; }
+    }
+
+    @media (max-width: 640px) {
+      body { padding: 15px 9px 210px; }
+      .book-controls, .book-heading { align-items: stretch; }
+      .color-select { width: 100%; max-width: none; }
+      .date-filter { width: 135px; }
+      .date-filters { width: 100%; }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="app">
+    <!-- สารบัญทุกเล่ม -->
+    <section id="indexView" class="panel">
+      <div class="topbar">
+        <h1>สารบัญสมุดรายรับรายจ่าย</h1>
+        <div class="button-row no-print">
+          <button class="btn" id="createBookBtn" type="button">＋ สร้างเล่มใหม่</button>
+          <button class="btn gray" id="exportAllBtn" type="button">สำรองข้อมูลทุกเล่ม</button>
+          <button class="btn gray" id="importAllBtn" type="button">นำเข้าข้อมูล</button>
+          <input id="importFile" type="file" accept=".json,application/json" hidden>
+        </div>
+      </div>
+      <div id="bookList" class="book-list"></div>
+    </section>
+
+    <!-- หน้ารายการในเล่ม -->
+    <section id="bookView" class="hidden">
+      <div class="book-heading">
+        <input id="bookTitle" class="book-title" type="text" aria-label="ชื่อสมุด">
+        <div class="book-controls no-print">
+          <label for="themeSelect">พื้นหลัง:</label>
+          <select id="themeSelect" class="color-select" aria-label="เลือกสีพื้นหลัง"></select>
+          <button class="btn gray" id="backToIndexBtn" type="button">สารบัญ</button>
+        </div>
+      </div>
+
+      <div class="button-row no-print">
+        <button class="btn" id="addRowBtn" type="button">＋ เพิ่มรายการ</button>
+        <button class="btn gray" id="sortDateBtn" type="button">⇅ เรียงตามวันที่</button>
+        <button class="btn red" id="pdfBtn" type="button">บันทึกเป็น PDF</button>
+        <button class="btn gray" id="exportBookBtn" type="button">สำรองเล่มนี้</button>
+        <button class="btn gray" id="deleteBookBtn" type="button">ลบเล่มนี้</button>
+      </div>
+
+      <div class="filters no-print">
+        <input id="searchInput" class="search-input" type="search"
+               placeholder="ค้นหารายการ ประเภท จำนวนเงิน หรือหมายเหตุ">
+        <div class="date-filters">
+          <span class="date-label">ตั้งแต่</span>
+          <input id="dateFrom" class="date-filter" type="date" aria-label="วันที่เริ่มต้น">
+          <span class="date-label">ถึง</span>
+          <input id="dateTo" class="date-filter" type="date" aria-label="วันที่สิ้นสุด">
+          <button class="btn gray" id="clearFiltersBtn" type="button">ล้างตัวกรอง</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <colgroup>
+            <col class="date-col">
+            <col class="item-col">
+            <col class="amount-col">
+            <col class="type-col">
+            <col class="net-col">
+            <col class="note-col">
+            <col class="action-col">
+          </colgroup>
+          <thead>
+            <tr>
+              <th>วันที่</th>
+              <th>รายการ</th>
+              <th style="text-align:right">จำนวนเงิน</th>
+              <th class="type-col">ประเภท</th>
+              <th class="net-col" style="text-align:right">สุทธิ</th>
+              <th class="note-col">หมายเหตุ</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+        <div id="emptyMessage" class="empty-message">ไม่พบรายการที่ตรงกับตัวกรอง</div>
+      </div>
+
+      <div class="summary">
+        <span>ยอดสุทธิรวมทั้งเล่ม</span>
+        <strong id="grandTotal">0</strong>
+      </div>
+    </section>
+  </main>
+
+  <!-- หน้าต่างเลือกคอลัมน์ใน PDF -->
+  <div id="pdfModal" class="modal-overlay no-print">
+    <section class="modal-box" role="dialog" aria-modal="true" aria-labelledby="pdfModalTitle">
+      <h2 id="pdfModalTitle">เลือกคอลัมน์ที่ต้องการซ่อน</h2>
+      <div class="modal-options">
+        <label><input type="checkbox" id="hideType"> ซ่อนคอลัมน์ประเภท</label>
+        <label><input type="checkbox" id="hideNet"> ซ่อนคอลัมน์สุทธิ</label>
+        <label><input type="checkbox" id="hideNote"> ซ่อนคอลัมน์หมายเหตุ</label>
+      </div>
+      <div class="modal-buttons">
+        <button class="btn gray" id="pdfCancelBtn" type="button">ยกเลิก</button>
+        <button class="btn" id="pdfConfirmBtn" type="button">พิมพ์ / บันทึก PDF</button>
+      </div>
+    </section>
+  </div>
+
+  <div id="keypad" class="custom-keypad no-print">
+    <button type="button" data-key="7">7</button>
+    <button type="button" data-key="8">8</button>
+    <button type="button" data-key="9">9</button>
+    <button type="button" data-key="4">4</button>
+    <button type="button" data-key="5">5</button>
+    <button type="button" data-key="6">6</button>
+    <button type="button" data-key="1">1</button>
+    <button type="button" data-key="2">2</button>
+    <button type="button" data-key="3">3</button>
+    <button type="button" data-key="-">−</button>
+    <button type="button" data-key="0">0</button>
+    <button type="button" data-key="backspace">⌫</button>
+    <button class="keypad-done" type="button" data-key="done">เสร็จสิ้น</button>
+  </div>
+
+  <template id="rowTemplate">
+    <tr>
+      <td>
+        <div class="date-cell">
+          <span class="date-display empty">เลือกวันที่</span>
+          <input class="date-picker" type="date" aria-label="เลือกวันที่">
+        </div>
+      </td>
+      <td><textarea class="item-input" rows="1" placeholder="รายการ"></textarea></td>
+      <td><input class="amount-input" type="text" inputmode="none" placeholder="0" readonly aria-label="จำนวนเงิน"></td>
+      <td class="type-col">
+        <select class="type-select" aria-label="ประเภท">
+          <option value="">— เลือก —</option>
+          <option value="เงินสด">เงินสด</option>
+          <option value="TrueMoney">TrueMoney</option>
+          <option value="QRcode">QRcode</option>
+          <option value="อื่นๆ">อื่นๆ</option>
+        </select>
+        <input class="custom-type" type="text" placeholder="ระบุประเภทเอง" aria-label="ระบุประเภทเอง">
+      </td>
+      <td class="net-col"><span class="net-value neutral">0</span></td>
+      <td class="note-col"><textarea class="note-input" rows="1" placeholder="หมายเหตุ"></textarea></td>
+      <td><button class="delete-button" type="button" title="ลบรายการ" aria-label="ลบรายการ">×</button></td>
+    </tr>
+  </template>
+
+  <script>
+    /*
+      หากต้องการใช้ไอคอน Base64 ให้วางเฉพาะรหัส Base64 ฉบับเต็มระหว่างเครื่องหมายคำพูด
+      ตัวอย่าง: const APP_ICON_BASE64 = "รหัสBase64...";
+      ถ้าไม่มีไอคอน ให้ปล่อยเป็นข้อความว่างได้
+    */
+    const APP_ICON_BASE64 = "";
+
+    if (APP_ICON_BASE64.trim()) {
+      const iconData = "data:image/jpeg;base64," + APP_ICON_BASE64.replace(/\s/g, "");
+      document.getElementById("appleIcon").href = iconData;
+      document.getElementById("favicon").href = iconData;
+    }
+
+    const STORAGE_KEY = "expense_multi_books_v1";
+    const LEGACY_KEYS = ["expense_app_data_v2", "expense_app_data"];
+
+    const THEMES = [
+      { id: "lavender", name: "ม่วงอ่อนเดิม", color: "#FAF9FB" },
+      { id: "sky", name: "ฟ้าอ่อน", color: "#F2F8FF" },
+      { id: "mint", name: "เขียวมิ้นต์อ่อน", color: "#F2FAF5" },
+      { id: "peach", name: "พีชอ่อน", color: "#FFF7F3" },
+      { id: "cream", name: "ครีมอ่อน", color: "#FFF8E8" },
+      { id: "pink", name: "ชมพูอ่อน", color: "#FFF4F7" },
+      { id: "seafoam", name: "เขียวทะเลอ่อน", color: "#F3F8F7" },
+      { id: "beige", name: "เบจอ่อน", color: "#F8F7F0" },
+      { id: "gray", name: "เทาอ่อน", color: "#F4F5F7" },
+      { id: "lilac", name: "ม่วงฟ้าอ่อน", color: "#F4F3FC" }
+    ];
+
+    const rows = document.getElementById("rows");
+    const rowTemplate = document.getElementById("rowTemplate");
+    const indexView = document.getElementById("indexView");
+    const bookView = document.getElementById("bookView");
+    const bookList = document.getElementById("bookList");
+    const bookTitle = document.getElementById("bookTitle");
+    const themeSelect = document.getElementById("themeSelect");
+    const keypad = document.getElementById("keypad");
+
+    let books = [];
+    let currentBookId = null;
+    let activeAmountInput = null;
+
+    const thaiMonths = [
+      "ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.",
+      "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."
+    ];
+
+    function newId() {
+      return "book-" + Date.now().toString(36) + "-" +
+        Math.random().toString(36).slice(2, 8);
+    }
+
+    function todayISO() {
+      const date = new Date();
+      return [
+        date.getFullYear(),
+        String(date.getMonth() + 1).padStart(2, "0"),
+        String(date.getDate()).padStart(2, "0")
+      ].join("-");
+    }
+
+    function formatDate(value) {
+      if (!value) return "";
+      const [year, month, day] = value.split("-").map(Number);
+      const shortYear = String((year + 543) % 100).padStart(2, "0");
+      return `${day} ${thaiMonths[month - 1]} ${shortYear}`;
+    }
+
+    function parseAmount(value) {
+      const cleaned = String(value || "").replace(/,/g, "").trim();
+      if (!cleaned || cleaned === "-") return 0;
+      const negative = cleaned.startsWith("-");
+      const digits = cleaned.replace(/[^\d]/g, "");
+      const number = Number(digits);
+      return Number.isFinite(number) ? (negative ? -number : number) : 0;
+    }
+
+    function formatAmount(value) {
+      return Math.round(value).toLocaleString("en-US");
+    }
+
+    function currentBook() {
+      return books.find(book => book.id === currentBookId) || null;
+    }
+
+    function saveAllBooks() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          version: 1,
+          currentBookId,
+          books
+        }));
+      } catch (error) {
+        alert("บันทึกข้อมูลไม่สำเร็จ พื้นที่จัดเก็บของเบราว์เซอร์อาจเต็ม");
+      }
+    }
+
+    function saveCurrentBook() {
+      const book = currentBook();
+      if (!book) return;
+
+      book.title = bookTitle.value.trim() || "สมุดไม่มีชื่อ";
+      book.theme = themeSelect.value || "lavender";
+      book.items = [...rows.querySelectorAll("tr")].map(row => ({
+        date: row.querySelector(".date-picker").value,
+        item: row.querySelector(".item-input").value,
+        amount: row.querySelector(".amount-input").value,
+        type: row.querySelector(".type-select").value,
+        customType: row.querySelector(".custom-type").value,
+        note: row.querySelector(".note-input").value
+      }));
+
+      saveAllBooks();
+    }
+
+    function applyTheme(themeId) {
+      const theme = THEMES.find(item => item.id === themeId) || THEMES[0];
+      document.documentElement.style.setProperty("--page-bg", theme.color);
+    }
+
+    function renderThemeOptions() {
+      themeSelect.innerHTML = "";
+      THEMES.forEach(theme => {
+        const option = document.createElement("option");
+        option.value = theme.id;
+        option.textContent = theme.name;
+        themeSelect.appendChild(option);
+      });
+    }
+
+    function renderIndex() {
+      bookList.innerHTML = "";
+
+      books.forEach(book => {
+        const theme = THEMES.find(item => item.id === book.theme) || THEMES[0];
+        const card = document.createElement("div");
+        card.className = "book-card";
+
+        const openButton = document.createElement("button");
+        openButton.type = "button";
+        openButton.className = "book-open";
+        openButton.textContent = book.title || "สมุดไม่มีชื่อ";
+        openButton.addEventListener("click", () => openBook(book.id));
+
+        const colorDot = document.createElement("span");
+        colorDot.className = "book-color-dot";
+        colorDot.title = "พื้นหลัง: " + theme.name;
+        colorDot.style.backgroundColor = theme.color;
+
+        card.append(openButton, colorDot);
+        bookList.appendChild(card);
+      });
+    }
+
+    function showIndex() {
+      saveCurrentBook();
+      bookView.classList.add("hidden");
+      indexView.classList.remove("hidden");
+      renderIndex();
+    }
+
+    function openBook(bookId) {
+      const book = books.find(item => item.id === bookId);
+      if (!book) return;
+
+      saveCurrentBook();
+      currentBookId = book.id;
+      bookTitle.value = book.title || "";
+      themeSelect.value = book.theme || "lavender";
+      applyTheme(book.theme);
+
+      rows.innerHTML = "";
+      (book.items || []).forEach(item => addRow(item, false));
+
+      document.getElementById("searchInput").value = "";
+      document.getElementById("dateFrom").value = "";
+      document.getElementById("dateTo").value = "";
+
+      indexView.classList.add("hidden");
+      bookView.classList.remove("hidden");
+      applyFilters();
+      document.title = book.title || "สมุดรายรับรายจ่าย";
+    }
+
+    function createBook() {
+      const name = prompt("ตั้งชื่อสมุดบัญชี:");
+      if (name === null) return;
+
+      const cleanName = name.trim();
+      if (!cleanName) {
+        alert("กรุณาใส่ชื่อสมุด");
+        return;
+      }
+
+      const book = {
+        id: newId(),
+        title: cleanName,
+        theme: THEMES[books.length % THEMES.length].id,
+        items: []
+      };
+
+      books.push(book);
+      currentBookId = book.id;
+      saveAllBooks();
+      openBook(book.id);
+    }
+
+    function deleteCurrentBook() {
+      const book = currentBook();
+      if (!book) return;
+
+      if (!confirm(`ต้องการลบเล่ม "${book.title}" และรายการทั้งหมดในเล่มนี้หรือไม่?`)) {
+        return;
+      }
+
+      books = books.filter(item => item.id !== book.id);
+
+      if (books.length === 0) {
+        const replacement = {
+          id: newId(),
+          title: "สมุดรายรับรายจ่าย",
+          theme: "lavender",
+          items: []
+        };
+        books.push(replacement);
+      }
+
+      currentBookId = null;
+      saveAllBooks();
+      renderIndex();
+      bookView.classList.add("hidden");
+      indexView.classList.remove("hidden");
+    }
+
+    function resizeTextarea(textarea) {
+      textarea.style.height = "auto";
+      textarea.style.height = Math.max(textarea.scrollHeight, 30) + "px";
+    }
+
+    function updateType(select) {
+      const custom = select.parentElement.querySelector(".custom-type");
+      custom.classList.toggle("show", select.value === "อื่นๆ");
+      if (select.value !== "อื่นๆ") custom.value = "";
+    }
+
+    function addRow(item = {}, shouldSave = true) {
+      const fragment = rowTemplate.content.cloneNode(true);
+      const row = fragment.querySelector("tr");
+      const datePicker = row.querySelector(".date-picker");
+      const dateDisplay = row.querySelector(".date-display");
+      const itemInput = row.querySelector(".item-input");
+      const amountInput = row.querySelector(".amount-input");
+      const typeSelect = row.querySelector(".type-select");
+      const customType = row.querySelector(".custom-type");
+      const noteInput = row.querySelector(".note-input");
+
+      datePicker.value = item.date || "";
+      itemInput.value = item.item || "";
+      amountInput.value = item.amount || "";
+      typeSelect.value = item.type || "";
+      customType.value = item.customType || "";
+      noteInput.value = item.note || "";
+
+      if (datePicker.value) {
+        dateDisplay.textContent = formatDate(datePicker.value);
+        dateDisplay.classList.remove("empty");
+      }
+
+      updateType(typeSelect);
+      resizeTextarea(itemInput);
+      resizeTextarea(noteInput);
+
+      itemInput.addEventListener("input", () => {
+        resizeTextarea(itemInput);
+        saveCurrentBook();
+        applyFilters();
+      });
+
+      noteInput.addEventListener("input", () => {
+        resizeTextarea(noteInput);
+        saveCurrentBook();
+        applyFilters();
+      });
+
+      datePicker.addEventListener("change", () => {
+        dateDisplay.textContent = formatDate(datePicker.value) || "เลือกวันที่";
+        dateDisplay.classList.toggle("empty", !datePicker.value);
+        saveCurrentBook();
+        applyFilters();
+      });
+
+      amountInput.addEventListener("click", () => {
+        activeAmountInput = amountInput;
+        keypad.classList.add("show");
+      });
+
+      typeSelect.addEventListener("change", () => {
+        updateType(typeSelect);
+        saveCurrentBook();
+        applyFilters();
+      });
+
+      customType.addEventListener("input", () => {
+        saveCurrentBook();
+        applyFilters();
+      });
+
+      row.querySelector(".delete-button").addEventListener("click", () => {
+        row.remove();
+        saveCurrentBook();
+        applyFilters();
+      });
+
+      rows.appendChild(fragment);
+
+      if (shouldSave) {
+        saveCurrentBook();
+        applyFilters();
+      }
+    }
+
+    function updateMonthLines() {
+      let previousMonth = "";
+
+      [...rows.querySelectorAll("tr")].forEach(row => {
+        row.classList.remove("month-start");
+        if (row.hidden) return;
+
+        const date = row.querySelector(".date-picker").value;
+        if (!date) return;
+
+        const month = date.slice(0, 7);
+        if (previousMonth && month !== previousMonth) {
+          row.classList.add("month-start");
+        }
+        previousMonth = month;
+      });
+    }
+
+    function applyFilters() {
+      const query = document.getElementById("searchInput").value.trim().toLocaleLowerCase();
+      const from = document.getElementById("dateFrom").value;
+      const to = document.getElementById("dateTo").value;
+
+      [...rows.querySelectorAll("tr")].forEach(row => {
+        const date = row.querySelector(".date-picker").value;
+        const typeSelect = row.querySelector(".type-select");
+        const typeText = typeSelect.options[typeSelect.selectedIndex]?.text || "";
+
+        const searchable = [
+          row.querySelector(".item-input").value,
+          row.querySelector(".amount-input").value,
+          typeText,
+          row.querySelector(".custom-type").value,
+          row.querySelector(".note-input").value,
+          date,
+          formatDate(date)
+        ].join(" ").toLocaleLowerCase();
+
+        const matchText = !query || searchable.includes(query);
+        const matchFrom = !from || (date && date >= from);
+        const matchTo = !to || (date && date <= to);
+
+        row.hidden = !(matchText && matchFrom && matchTo);
+      });
+
+      updateTotals();
+      updateMonthLines();
+    }
+
+    function updateTotals() {
+      let runningTotal = 0;
+      let total = 0;
+
+      [...rows.querySelectorAll("tr")].forEach(row => {
+        const amountInput = row.querySelector(".amount-input");
+        const amount = parseAmount(amountInput.value);
+        const net = row.querySelector(".net-value");
+
+        amountInput.classList.toggle("positive", amount > 0);
+        amountInput.classList.toggle("negative", amount < 0);
+
+        runningTotal += amount;
+        total += amount;
+
+        net.textContent = formatAmount(runningTotal);
+        net.classList.remove("positive", "negative", "neutral");
+        net.classList.add(
+          runningTotal < 0 ? "negative" :
+          runningTotal > 0 ? "positive" : "neutral"
+        );
+      });
+
+      const grandTotal = document.getElementById("grandTotal");
+      grandTotal.textContent = formatAmount(total);
+      grandTotal.style.color = total < 0 ? "var(--orange)" : "var(--green)";
+
+      const visible = [...rows.querySelectorAll("tr")].some(row => !row.hidden);
+      document.getElementById("emptyMessage").style.display = visible ? "none" : "block";
+    }
+
+    function sortByDate() {
+      const rowElements = [...rows.querySelectorAll("tr")];
+
+      rowElements.sort((a, b) => {
+        const dateA = a.querySelector(".date-picker").value;
+        const dateB = b.querySelector(".date-picker").value;
+
+        if (!dateA && !dateB) return 0;
+        if (!dateA) return 1;
+        if (!dateB) return -1;
+        return dateA.localeCompare(dateB);
+      });
+
+      rowElements.forEach(row => rows.appendChild(row));
+      saveCurrentBook();
+      applyFilters();
+    }
+
+    function normalizeBook(book) {
+      return {
+        id: book.id || newId(),
+        title: String(book.title || "สมุดไม่มีชื่อ"),
+        theme: THEMES.some(theme => theme.id === book.theme) ? book.theme : "lavender",
+        items: Array.isArray(book.items) ? book.items : []
+      };
+    }
+
+    function loadData() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+
+        if (saved) {
+          const data = JSON.parse(saved);
+          books = Array.isArray(data.books) ? data.books.map(normalizeBook) : [];
+          currentBookId = data.currentBookId || null;
+        } else {
+          /* ย้ายข้อมูลเดิมเข้ามาเป็นเล่มแรก */
+          let legacyData = null;
+          for (const key of LEGACY_KEYS) {
+            const value = localStorage.getItem(key);
+            if (value) {
+              legacyData = JSON.parse(value);
+              break;
+            }
+          }
+
+          if (legacyData) {
+            const legacyItems = Array.isArray(legacyData)
+              ? legacyData
+              : (Array.isArray(legacyData.items) ? legacyData.items : []);
+
+            books = [{
+              id: newId(),
+              title: legacyData.title || "สมุดรายรับรายจ่าย",
+              theme: "lavender",
+              items: legacyItems
+            }];
+          }
+        }
+      } catch (error) {
+        books = [];
+      }
+
+      if (!books.length) {
+        books = [{
+          id: newId(),
+          title: "สมุดรายรับรายจ่าย",
+          theme: "lavender",
+          items: []
+        }];
+      }
+
+      if (!books.some(book => book.id === currentBookId)) {
+        currentBookId = null;
+      }
+
+      saveAllBooks();
+      renderIndex();
+    }
+
+    function downloadJson(filename, data) {
+      const blob = new Blob([JSON.stringify(data, null, 2)], {
+        type: "application/json"
+      });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = filename;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function importBooks(file) {
+      const reader = new FileReader();
+
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          let importedBooks;
+
+          if (Array.isArray(data.books)) {
+            importedBooks = data.books;
+          } else if (Array.isArray(data)) {
+            /* รองรับไฟล์สำรองเก่าที่มีรายการเป็น array */
+            importedBooks = [{
+              id: newId(),
+              title: "สมุดที่นำเข้า",
+              theme: "lavender",
+              items: data
+            }];
+          } else if (Array.isArray(data.items)) {
+            importedBooks = [{
+              id: newId(),
+              title: data.title || "สมุดที่นำเข้า",
+              theme: "lavender",
+              items: data.items
+            }];
+          } else {
+            throw new Error("รูปแบบไม่ถูกต้อง");
+          }
+
+          if (!confirm("นำเข้าข้อมูลแทนสมุดที่มีอยู่ทั้งหมดหรือไม่?")) return;
+
+          books = importedBooks.map(normalizeBook);
+          currentBookId = null;
+          saveAllBooks();
+          renderIndex();
+          bookView.classList.add("hidden");
+          indexView.classList.remove("hidden");
+          alert("นำเข้าข้อมูลเรียบร้อยแล้ว");
+        } catch (error) {
+          alert("อ่านไฟล์ไม่ได้ หรือรูปแบบไฟล์ไม่ถูกต้อง");
+        }
+      };
+
+      reader.readAsText(file);
+    }
+
+    document.getElementById("createBookBtn").addEventListener("click", createBook);
+
+    document.getElementById("backToIndexBtn").addEventListener("click", showIndex);
+
+    document.getElementById("bookTitle").addEventListener("input", () => {
+      saveCurrentBook();
+      renderIndex();
+      document.title = bookTitle.value || "สมุดรายรับรายจ่าย";
+    });
+
+    themeSelect.addEventListener("change", () => {
+      applyTheme(themeSelect.value);
+      saveCurrentBook();
+      renderIndex();
+    });
+
+    document.getElementById("addRowBtn").addEventListener("click", () => {
+      addRow({ date: todayISO() });
+    });
+
+    document.getElementById("sortDateBtn").addEventListener("click", sortByDate);
+
+    ["searchInput", "dateFrom", "dateTo"].forEach(id => {
+      document.getElementById(id).addEventListener("input", applyFilters);
+      document.getElementById(id).addEventListener("change", applyFilters);
+    });
+
+    document.getElementById("clearFiltersBtn").addEventListener("click", () => {
+      document.getElementById("searchInput").value = "";
+      document.getElementById("dateFrom").value = "";
+      document.getElementById("dateTo").value = "";
+      applyFilters();
+    });
+
+    document.getElementById("deleteBookBtn").addEventListener("click", deleteCurrentBook);
+
+    document.getElementById("exportAllBtn").addEventListener("click", () => {
+      saveCurrentBook();
+      downloadJson("สำรองข้อมูลทุกเล่ม.json", {
+        version: 1,
+        currentBookId,
+        books
+      });
+    });
+
+    document.getElementById("exportBookBtn").addEventListener("click", () => {
+      saveCurrentBook();
+      const book = currentBook();
+      if (book) downloadJson(`${book.title}.json`, { version: 1, books: [book] });
+    });
+
+    const importFile = document.getElementById("importFile");
+
+    document.getElementById("importAllBtn").addEventListener("click", () => {
+      importFile.click();
+    });
+
+    importFile.addEventListener("change", event => {
+      const file = event.target.files[0];
+      if (file) importBooks(file);
+      importFile.value = "";
+    });
+
+    document.getElementById("pdfBtn").addEventListener("click", () => {
+      document.getElementById("pdfModal").classList.add("show");
+    });
+
+    document.getElementById("pdfCancelBtn").addEventListener("click", () => {
+      document.getElementById("pdfModal").classList.remove("show");
+    });
+
+    document.getElementById("pdfConfirmBtn").addEventListener("click", () => {
+      document.body.classList.toggle("hide-type", document.getElementById("hideType").checked);
+      document.body.classList.toggle("hide-net", document.getElementById("hideNet").checked);
+      document.body.classList.toggle("hide-note", document.getElementById("hideNote").checked);
+      document.getElementById("pdfModal").classList.remove("show");
+      window.print();
+    });
+
+    window.addEventListener("afterprint", () => {
+      document.body.classList.remove("hide-type", "hide-net", "hide-note");
+    });
+
+    keypad.addEventListener("click", event => {
+      const button = event.target.closest("button[data-key]");
+      if (!button || !activeAmountInput) return;
+
+      const key = button.dataset.key;
+      let value = activeAmountInput.value.replace(/,/g, "");
+
+      if (key === "done") {
+        if (value && value !== "-") {
+          const number = parseAmount(value);
+          activeAmountInput.value =
+            (number < 0 ? "-" : "") + formatAmount(Math.abs(number));
+        } else {
+          activeAmountInput.value = "";
+        }
+
+        keypad.classList.remove("show");
+        activeAmountInput = null;
+        saveCurrentBook();
+        applyFilters();
+        return;
+      }
+
+      if (key === "backspace") {
+        value = value.slice(0, -1);
+      } else if (key === "-") {
+        value = value.startsWith("-") ? value.slice(1) : "-" + value;
+      } else {
+        if (value === "0") value = "";
+        value += key;
+      }
+
+      activeAmountInput.value = value;
+      saveCurrentBook();
+      updateTotals();
+    });
+
+    document.getElementById("pdfModal").addEventListener("click", event => {
+      if (event.target.id === "pdfModal") {
+        event.currentTarget.classList.remove("show");
+      }
+    });
+
+    renderThemeOptions();
+    loadData();
+
+    if (currentBookId) {
+      openBook(currentBookId);
+    } else {
+      applyTheme("lavender");
+    }
+  </script>
+</body>
+</html>
